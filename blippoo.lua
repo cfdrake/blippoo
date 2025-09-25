@@ -20,9 +20,18 @@ local midi_mode = ""
 local page = 1
 local last_page = page
 local pages = {
-  {name = "source oscillators", e1 = "volume", e2 ="freq osc a", e3 = "freq osc b"},
-  {name = "twin peak resonator", e1 = "resonance", e2 = "freq peak a", e3 = "freq peak b"},
-  {name = "delay", e1 = "volume", e2 = "rate", e3 = "feedback"}
+  {name = "source oscillators       . . . .",
+   e1 = "volume", e2 ="freq osc a", e3 = "freq osc b"},
+  {name = ". osc a fm                . . .",
+   e1 = "osc b", e2 = "rungler", e3 = "s&h"},
+  {name = ". . osc b fm                . .",
+   e1 = "osc a", e2 = "rungler", e3 = "s&h"},
+  {name = ". . . twin peak resonator    .",
+   e1 = "resonance", e2 = "freq peak a", e3 = "freq peak b"},
+  {name = ". . . . twin peak resonator fm",
+   e1 = "s&h peaks", e2 = "rungler peak a", e3 = "rungler peak b"},
+  {name = "                     delay",
+   e1 = "volume", e2 = "rate", e3 = "feedback"}
 }
 
 local osc_spec = controlspec.new(0.01, 5000, 'exp', 0.01, 100, 'hz', 10/5000)
@@ -221,13 +230,37 @@ function enc(n, d)
     end
   elseif page == 2 then
     if n == 1 then
+      params:delta("fm_b_a", d)
+    elseif n == 2 then
+      params:delta("fm_r_a", d)
+    elseif n == 3 then
+      params:delta("fm_sah_a", d)
+    end
+  elseif page == 3 then
+    if n == 1 then
+      params:delta("fm_a_b", d)
+    elseif n == 2 then
+      params:delta("fm_r_b", d)
+    elseif n == 3 then
+      params:delta("fm_sah_b", d)
+    end
+  elseif page == 4 then
+    if n == 1 then
       params:delta("resonance", d)
     elseif n == 2 then
       params:delta("freqPeak1", d)
     elseif n == 3 then
       params:delta("freqPeak2", d)
     end
-  elseif page == 3 then
+  elseif page == 5 then
+    if n == 1 then
+      params:delta("fm_sah_peak", d)
+    elseif n == 2 then
+      params:delta("fm_r_peak1", d)
+    elseif n == 3 then
+      params:delta("fm_r_peak2", d)
+    end
+  elseif page == 6 then
     if n == 1 then
       params:delta("delay", d)
     elseif n == 2 then
@@ -242,14 +275,14 @@ function key(n, z)
   if n == 1 then
     if z == 1 then
       last_page = page
-      page = 3
+      page = 6
     else
       page = last_page
     end
-  elseif n == 2 then
-    page = 1
-  elseif n == 3 then
-    page = 2
+  elseif n == 2 and z == 1 then
+    page = util.clamp(page-1, 1, #pages-1)
+  elseif n == 3 and z == 1 then
+     page = util.clamp(page+1, 1, #pages-1)
   end
   
   redraw()
