@@ -20,14 +20,16 @@ local midi_mode = ""
 local page = 1
 local last_page = page
 local pages = {
-  {name = "source oscillators    . . .",
+  {name = "source oscillators       . . . .",
    e1 = "volume", e2 ="freq osc a", e3 = "freq osc b"},
-  {name = ". modulate a           . .",
+  {name = ". osc a fm                . . .",
    e1 = "osc b", e2 = "rungler", e3 = "s&h"},
-  {name = ". . modulate b           .",
+  {name = ". . osc b fm                . .",
    e1 = "osc a", e2 = "rungler", e3 = "s&h"},
-  {name = ". . . twin peak resonator",
+  {name = ". . . twin peak resonator    .",
    e1 = "resonance", e2 = "freq peak a", e3 = "freq peak b"},
+  {name = ". . . . twin peak resonator fm",
+   e1 = "s&h peaks", e2 = "rungler peak a", e3 = "rungler peak b"},
   {name = "                     delay",
    e1 = "volume", e2 = "rate", e3 = "feedback"}
 }
@@ -242,8 +244,6 @@ function enc(n, d)
     elseif n == 3 then
       params:delta("fm_sah_b", d)
     end
-
-
   elseif page == 4 then
     if n == 1 then
       params:delta("resonance", d)
@@ -253,6 +253,14 @@ function enc(n, d)
       params:delta("freqPeak2", d)
     end
   elseif page == 5 then
+    if n == 1 then
+      params:delta("fm_sah_peak", d)
+    elseif n == 2 then
+      params:delta("fm_r_peak1", d)
+    elseif n == 3 then
+      params:delta("fm_r_peak2", d)
+    end
+  elseif page == 6 then
     if n == 1 then
       params:delta("delay", d)
     elseif n == 2 then
@@ -267,7 +275,7 @@ function key(n, z)
   if n == 1 then
     if z == 1 then
       last_page = page
-      page = 5
+      page = 6
     else
       page = last_page
     end
